@@ -58,12 +58,18 @@ jobs:
       - name: Pictures of the game
         run: |
           mkdir -p shots
-          run() { timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 --fixed-fps 10 --write-movie "$PWD/shots/$1.png" --quit-after 40 $2 $3 > logs/shot_$1.txt 2>&1 || true; }
-          run menu
-          run play -- --solo
-          find shots -name '*.png' ! -name '*00000030.png' -delete
-          find shots -name '*.wav' -delete
+          timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 -s res://tests/shots.gd 2>&1 | tee logs/shots.txt
           ls shots
+
+      - name: Keep the pictures and logs on their own branch
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/pics" && mkdir "$RUNNER_TEMP/pics"
+          cp -r shots logs "$RUNNER_TEMP/pics/" || true
+          cd "$RUNNER_TEMP/pics" && find . -name '*.import' -delete
+          git init -q -b screenshots && git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Pictures from $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" screenshots
 
       - name: No script errors
         run: |
