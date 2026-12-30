@@ -1,0 +1,93 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT: 4.3-stable
+  TEMPLATES: 4.3.stable
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Godot
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT
+          curl -fsSLO $base/Godot_v${GODOT}_linux.x86_64.zip
+          curl -fsSLO $base/Godot_v${GODOT}_export_templates.tpz
+          curl -fsSLO $base/SHA512-SUMS.txt
+          sha512sum --check --ignore-missing SHA512-SUMS.txt
+          mkdir -p "$RUNNER_TEMP/godot" ~/.local/share/godot/export_templates/$TEMPLATES
+          unzip -q Godot_v${GODOT}_linux.x86_64.zip -d "$RUNNER_TEMP/godot"
+          unzip -q Godot_v${GODOT}_export_templates.tpz -d "$RUNNER_TEMP/tpl"
+          mv "$RUNNER_TEMP"/tpl/templates/* ~/.local/share/godot/export_templates/$TEMPLATES/
+          rm -f Godot_v* SHA512-SUMS.txt
+          sudo ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT}_linux.x86_64" /usr/local/bin/godot
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libxcursor1 libxinerama1 libxi6 libxrandr2 > /dev/null
+
+      - name: Import pictures
+        run: |
+          mkdir -p logs
+          godot --headless --path . --import 2>&1 | tee logs/import.txt
+
+      - name: Play a round without a window
+        run: |
+          set -o pipefail
+          timeout 180 godot --headless --path . -s res://tests/smoke.gd 2>&1 | tee logs/smoke.txt
+          grep -q "RESULT failed=0" logs/smoke.txt
+
+      - name: Two players online
+        run: |
+          timeout 90 godot --headless --path . --quit-after 2500 -- --start-with=2 --host > logs/host.txt 2>&1 &
+          sleep 4
+          timeout 80 godot --headless --path . --quit-after 1500 -- --join=127.0.0.1 > logs/join.txt 2>&1 || true
+          wait || true
+          cat logs/host.txt; echo ----; cat logs/join.txt
+          grep -q "session: play crew 2" logs/host.txt
+          grep -q "session: play crew 2" logs/join.txt
+
+      - name: Pictures of the game
+        run: |
+          mkdir -p shots
+          run() { timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 --fixed-fps 10 --write-movie "$PWD/shots/$1.png" --quit-after 40 $2 $3 > logs/shot_$1.txt 2>&1 || true; }
+          run menu
+          run play -- --solo
+          find shots -name '*.png' ! -name '*00000030.png' -delete
+          find shots -name '*.wav' -delete
+          ls shots
+
+      - name: No script errors
+        run: |
+          ! grep -nE "SCRIPT ERROR|Parse Error|Compile Error|SHADER ERROR|Failed to load script" logs/*.txt
+
+      - name: Build the exe
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-release "Windows" build/LastTide.exe 2>&1 | tee logs/export.txt
+          test "$(stat -c %s build/LastTide.exe)" -gt 30000000
+          file build/LastTide.exe
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LastTide
+          path: |
+            build
+            logs
+            shots
+
+      - name: Put the exe on the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest build/LastTide.exe --target "$GITHUB_SHA" --title "Last Tide (latest build)" --notes "Download LastTide.exe and run it. Built from $GITHUB_SHA."
