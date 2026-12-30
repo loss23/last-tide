@@ -47,6 +47,9 @@ func _start_when_full() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		world.placing = ""
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		world.attack()
 		return
@@ -59,4 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.open_chat()
 			get_viewport().set_input_as_handled()
 		KEY_ESCAPE:
-			hud.toggle_leave()
+			if world.placing != "":
+				world.placing = ""
+			else:
+				hud.toggle_leave()

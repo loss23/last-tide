@@ -1,6 +1,7 @@
 extends Node3D
 ## The island: height, where you can walk, the ground mesh, the sea and the map picture.
 
+const D = preload("res://scripts/data.gd")
 const HALF: int = 64                  # the mesh covers -64..64 metres
 const VOLCANO: Vector2 = Vector2(0, -30)
 const VOLCANO_BLOCK: float = 12.0
@@ -11,9 +12,12 @@ var seed_value: int = -1
 var map_image: Image
 var boat_p: Vector2 = Vector2(2, 40)
 var camp_p: Vector2 = Vector2(2, 34)
+var mark_p: Dictionary = {}           # place -> position
+var mark_where: Dictionary = {}       # place -> "west" and so on
 
 var _noise: FastNoiseLite = FastNoiseLite.new()
 var _sea: ShaderMaterial
+var _sea_mesh: MeshInstance3D
 var _pond_mat: StandardMaterial3D
 
 const SEA_SHADER: String = "
@@ -23,6 +27,7 @@ uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform vec3 shallow : source_color = vec3(0.36, 0.86, 0.84);
 uniform vec3 deep : source_color = vec3(0.08, 0.42, 0.62);
 uniform vec3 tint = vec3(1.0);
+uniform float tide = 0.0;
 varying vec3 world_pos;
 
 void vertex() {
@@ -32,7 +37,7 @@ void vertex() {
 void fragment() {
 	vec2 uv = clamp((world_pos.xz + 64.0) / 128.0, 0.0, 1.0);
 	float ground = textureLod(height_map, uv, 0.0).r * 8.0 - 4.0;
-	float depth = -ground;
+	float depth = tide - ground;
 	float wave = sin(world_pos.x * 0.45 + TIME * 0.9 + sin(world_pos.z * 0.3)) + sin(world_pos.z * 0.7 - TIME * 0.7);
 	float reach = depth + 0.10 * sin(TIME * 1.3 + world_pos.x * 0.15);
 	float foam = 1.0 - smoothstep(0.10, 0.34, reach);
@@ -52,6 +57,7 @@ func build(new_seed: int) -> void:
 	_noise.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_noise.frequency = 0.035
 	_find_beach()
+	_place_marks()
 	_build_ground()
 	_build_smoke()
 
@@ -102,6 +108,25 @@ func _find_beach() -> void:
 		z -= 0.25
 	boat_p = Vector2(2, z)
 	camp_p = Vector2(2, z - 6.0)
+
+
+func _place_marks() -> void:
+	var skip: int = seed_value % 4
+	var turn: int = int(seed_value / 4.0) % 3
+	var spots: Array[int] = []
+	for i: int in range(4):
+		if i != skip:
+			spots.append(i)
+	var k: int = turn
+	for m: String in D.MARKS:
+		mark_p[m] = D.SPOTS[spots[k % 3]]
+		mark_where[m] = D.SPOT_NAMES[spots[k % 3]]
+		k += 1
+
+
+func set_tide(level: float) -> void:
+	_sea_mesh.position.y = level
+	_sea.set_shader_parameter("tide", level)
 
 
 func _color_at(p: Vector2, h: float) -> Color:
@@ -192,6 +217,7 @@ func _build_ground() -> void:
 	sea.mesh = plane
 	sea.material_override = _sea
 	add_child(sea)
+	_sea_mesh = sea
 
 	_pond_mat = StandardMaterial3D.new()
 	_pond_mat.albedo_color = Color(0.31, 0.77, 0.91, 0.82)

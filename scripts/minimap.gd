@@ -29,12 +29,17 @@ func _draw() -> void:
 	draw_texture_rect(_picture, frame, false)
 	for m: String in D.MARKS:
 		var found: bool = world.quest["parts"].has(D.MARKS[m]["part"])
-		var at: Vector2 = _spot(D.MARKS[m]["p"])
+		var at: Vector2 = _spot(world.island.mark_p[m])
 		draw_circle(at, 6.5, Color("2a2036"))
 		draw_circle(at, 4.5, Color("8f8a9c") if found else Color("ffe05c"))
 	var boat: Vector2 = _spot(world.island.boat_p)
 	draw_rect(Rect2(boat - Vector2(7, 5), Vector2(14, 10)), Color("2a2036"))
 	draw_rect(Rect2(boat - Vector2(5, 3), Vector2(10, 6)), Color("ff7a59"))
+	for lid: int in world.loot:
+		if world.loot[lid]["k"] == "crate":
+			var c: Vector2 = _spot(world.loot[lid]["p"])
+			draw_rect(Rect2(c - Vector2(7, 7), Vector2(14, 14)), Color("2a2036"))
+			draw_rect(Rect2(c - Vector2(5, 5), Vector2(10, 10)), Color("7df0ff"))
 	for id: int in world.actors:
 		if not world.crew.has(id):
 			continue

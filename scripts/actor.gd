@@ -10,6 +10,7 @@ const DEAD: int = 4
 const TORCH: int = 8
 const AXE: int = 16
 const SPEAR: int = 32
+const BLADE: int = 64
 
 var island: Node3D
 var goal: Vector2 = Vector2.ZERO
@@ -59,6 +60,8 @@ func setup_player(land: Node3D, color: int, title: String, me: bool) -> void:
 func setup_mob(land: Node3D, kind: int) -> void:
 	var info: Dictionary = D.MOBS[kind]
 	_setup(land, info["id"], info["size"], info["id"])
+	if kind == D.WARDEN:
+		_body.offset.y -= 18.0
 	if kind == D.STALKER:
 		_body.shaded = false
 
@@ -136,6 +139,8 @@ func _show_tool(left: bool, lying: bool) -> void:
 	var want: String = ""
 	if flags & TORCH != 0:
 		want = "i_torch"
+	elif flags & BLADE != 0:
+		want = "i_blade"
 	elif flags & SPEAR != 0:
 		want = "i_spear"
 	elif flags & AXE != 0:

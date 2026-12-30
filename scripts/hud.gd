@@ -24,6 +24,11 @@ var _ip_edit: LineEdit
 var _menu_note: Label
 var _hero: TextureRect
 var _swatches: Array[Button] = []
+var _roles: Array[Button] = []
+var _role_note: Label
+var _craft_role: int = -1
+var _boss: VBoxContainer
+var _boss_bar: ProgressBar
 var _lobby_list: VBoxContainer
 var _lobby_note: Label
 var _start: Button
@@ -184,8 +189,8 @@ func _build_menu() -> void:
 	center.add_child(row)
 
 	var col: VBoxContainer = VBoxContainer.new()
-	col.custom_minimum_size = Vector2(430, 0)
-	col.add_theme_constant_override("separation", 10)
+	col.custom_minimum_size = Vector2(500, 0)
+	col.add_theme_constant_override("separation", 8)
 	row.add_child(col)
 	var title: Label = _label("LAST TIDE", 84, Color("ffe05c"))
 	title.add_theme_constant_override("outline_size", 20)
@@ -201,12 +206,22 @@ func _build_menu() -> void:
 	col.add_child(colors)
 	for i: int in range(D.COLORS.size()):
 		var b: Button = _button("", _pick_color.bind(i))
-		b.custom_minimum_size = Vector2(62, 40)
+		b.custom_minimum_size = Vector2(74, 36)
 		b.add_theme_stylebox_override("normal", _box(D.COLORS[i], 10, 4, 4))
 		b.add_theme_stylebox_override("hover", _box(D.COLORS[i].lightened(0.25), 10, 4, 4))
 		b.add_theme_stylebox_override("pressed", _box(D.COLORS[i].darkened(0.15), 10, 4, 4))
 		colors.add_child(b)
 		_swatches.append(b)
+	var jobs: HBoxContainer = HBoxContainer.new()
+	jobs.add_theme_constant_override("separation", 6)
+	col.add_child(jobs)
+	for i: int in range(D.ROLES.size()):
+		var j: Button = _button(D.ROLES[i]["name"], _pick_role.bind(i))
+		j.custom_minimum_size = Vector2(118, 44)
+		jobs.add_child(j)
+		_roles.append(j)
+	_role_note = _label("", 24, Color("ffe9a8"))
+	col.add_child(_role_note)
 	col.add_child(_button("Play alone", _on_solo, true))
 	col.add_child(_button("Host for friends", _on_host))
 	var line: HBoxContainer = HBoxContainer.new()
@@ -218,10 +233,10 @@ func _build_menu() -> void:
 	line.add_child(_ip_edit)
 	line.add_child(_button("Join", _on_join))
 	_menu_note = _label("", 24, Color("ffd0a8"))
-	_menu_note.custom_minimum_size = Vector2(430, 34)
+	_menu_note.custom_minimum_size = Vector2(500, 30)
 	_menu_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_menu_note)
-	col.add_child(_label("WASD walk    E use    Space attack\nC craft    T chat    Esc leave", 24))
+	col.add_child(_label("WASD walk   E use   Space attack   Shift dodge\nC craft and build   T chat   Esc leave", 24))
 
 	_hero = TextureRect.new()
 	_hero.custom_minimum_size = Vector2(300, 420)
@@ -239,12 +254,20 @@ func _pick_color(i: int) -> void:
 		_swatches[k].modulate = Color.WHITE if k == i else Color(0.72, 0.72, 0.72)
 
 
+func _pick_role(i: int) -> void:
+	world.my_role = i
+	_role_note.text = D.ROLES[i]["info"]
+	for k: int in range(_roles.size()):
+		_roles[k].modulate = Color.WHITE if k == i else Color(0.62, 0.62, 0.62)
+
+
 func _take_name() -> void:
 	var n: String = _name_edit.text.strip_edges()
 	world.my_name = n if n != "" else "Castaway"
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value("player", "name", _name_edit.text)
 	file.set_value("player", "color", world.my_color)
+	file.set_value("player", "role", world.my_role)
 	file.set_value("player", "address", _ip_edit.text)
 	file.save(SAVE)
 
@@ -252,11 +275,14 @@ func _take_name() -> void:
 func _load_settings() -> void:
 	var file: ConfigFile = ConfigFile.new()
 	var color: int = 0
+	var role: int = 0
 	if file.load(SAVE) == OK:
 		_name_edit.text = str(file.get_value("player", "name", ""))
 		_ip_edit.text = str(file.get_value("player", "address", ""))
 		color = clampi(int(file.get_value("player", "color", 0)), 0, D.COLORS.size() - 1)
+		role = clampi(int(file.get_value("player", "role", 0)), 0, D.ROLES.size() - 1)
 	_pick_color(color)
+	_pick_role(role)
 
 
 func _on_solo() -> void:
@@ -313,6 +339,8 @@ func _on_session() -> void:
 		_close_chat()
 	_goal_dirty = true
 	_bag_dirty = true
+	if phase == "play" and _craft_role != world.role_of(world.my_id()):
+		_build_craft()
 	if not _lobby.visible:
 		return
 	_clear(_lobby_list)
@@ -321,7 +349,7 @@ func _on_session() -> void:
 		_start.visible = false
 		return
 	for id: int in world.crew:
-		_lobby_list.add_child(_label(world.crew[id]["name"], 28, D.COLORS[world.crew[id]["color"]].lightened(0.2)))
+		_lobby_list.add_child(_label("%s   %s" % [world.crew[id]["name"], D.ROLES[world.crew[id]["role"]]["name"]], 28, D.COLORS[world.crew[id]["color"]].lightened(0.2)))
 	_start.visible = world.is_host()
 	if world.is_host():
 		_lobby_note.text = "Friends on your network join with:\n%s\nUp to %d players. They can also join later." % [_addresses(), D.MAX_PLAYERS]
@@ -350,7 +378,6 @@ func _build_game() -> void:
 	_craft = PanelContainer.new()
 	_craft.visible = false
 	left.add_child(_craft)
-	_build_craft()
 
 	var top: VBoxContainer = VBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -363,6 +390,21 @@ func _build_game() -> void:
 	_lives = _label("", 24, Color("ffd0da"))
 	_lives.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(_lives)
+	_boss = VBoxContainer.new()
+	_boss.visible = false
+	_boss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(_boss)
+	var foe: Label = _label("The Tide Warden", 26, Color("8ff0e2"))
+	foe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss.add_child(foe)
+	_boss_bar = ProgressBar.new()
+	_boss_bar.show_percentage = false
+	_boss_bar.max_value = 1.0
+	_boss_bar.step = 0.001
+	_boss_bar.custom_minimum_size = Vector2(440, 24)
+	_boss_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_boss_bar.add_theme_stylebox_override("fill", _box(Color("2fb5a8"), 9, 3, 0))
+	_boss.add_child(_boss_bar)
 	_toasts = VBoxContainer.new()
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(_toasts)
@@ -372,7 +414,7 @@ func _build_game() -> void:
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 14)
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_goal = VBoxContainer.new()
-	_goal.custom_minimum_size = Vector2(326, 0)
+	_goal.custom_minimum_size = Vector2(350, 0)
 	right.add_child(_goal)
 
 	var map: Control = Minimap.new()
@@ -430,28 +472,39 @@ func _add_bar(box: Container, id: String, icon: String, color: Color) -> void:
 
 
 func _build_craft() -> void:
+	_craft_role = world.role_of(world.my_id())
+	_clear(_craft)
+	_craft_rows.clear()
 	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 3)
+	col.add_theme_constant_override("separation", 1)
 	_craft.add_child(col)
 	for r: Dictionary in D.RECIPES:
 		var id: String = r["id"]
-		var b: Button = _button("", func() -> void: world.craft(id))
-		b.custom_minimum_size = Vector2(430, 44)
+		var b: Button = _button("", _on_craft.bind(id))
+		b.custom_minimum_size = Vector2(430, 35)
 		b.tooltip_text = r["info"]
 		col.add_child(b)
 		var row: HBoxContainer = HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(row)
-		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
-		row.add_child(_icon(id, 32))
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
+		row.offset_left = 10
+		row.offset_right = -10
+		row.add_child(_icon(id, 28))
 		var title: Label = _label(r["name"], 24)
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(title)
-		var cost: Dictionary = r["cost"]
+		var cost: Dictionary = D.price(id, _craft_role)
 		for item: String in cost:
 			row.add_child(_label(str(cost[item]), 24))
-			row.add_child(_icon(item, 28))
+			row.add_child(_icon(item, 26))
 		_craft_rows[id] = b
+
+
+func _on_craft(id: String) -> void:
+	world.craft(id)
+	if world.placing != "":
+		_craft.visible = false
 
 
 func toggle_craft() -> void:
@@ -471,11 +524,11 @@ func _fill_bag() -> void:
 		if n <= 0:
 			continue
 		var b: Button = _button("", func() -> void: world.use_item(item))
-		b.custom_minimum_size = Vector2(64, 64)
+		b.custom_minimum_size = Vector2(60, 60)
 		b.tooltip_text = "%s\nRight click: give one to a friend nearby" % D.ITEMS[item]["name"]
 		b.gui_input.connect(_on_bag_input.bind(item))
 		_bag.add_child(b)
-		var pic: TextureRect = _icon(item, 44)
+		var pic: TextureRect = _icon(item, 42)
 		b.add_child(pic)
 		pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
 		var count: Label = _label(str(n), 24)
@@ -483,10 +536,13 @@ func _fill_bag() -> void:
 		count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 3)
 		count.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		count.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	if _craft_rows.is_empty():
+		return
 	for r: Dictionary in D.RECIPES:
 		var ok: bool = true
-		for item: String in r["cost"]:
-			if int(world.inventory.get(item, 0)) < r["cost"][item]:
+		var cost: Dictionary = D.price(r["id"], _craft_role)
+		for item: String in cost:
+			if int(world.inventory.get(item, 0)) < cost[item]:
 				ok = false
 		_craft_rows[r["id"]].modulate = Color.WHITE if ok else Color(1, 1, 1, 0.5)
 
@@ -510,7 +566,7 @@ func _fill_goal() -> void:
 		row.add_child(_label("%d / %d" % [got, need[item]], 24, Color("a6f08a") if got >= need[item] else CREAM))
 		_goal.add_child(row)
 	if stage == 3:
-		_goal.add_child(_wrapped("Gather the crew at the boat and push off. The stalkers will come."))
+		_goal.add_child(_wrapped("Push off, hold the beach and beat what comes out of the sea."))
 	else:
 		_goal.add_child(_wrapped("Carry these to the boat on the south beach."))
 	for m: String in D.MARKS:
@@ -520,11 +576,15 @@ func _fill_goal() -> void:
 			continue
 		var line: HBoxContainer = HBoxContainer.new()
 		line.add_child(_icon(info["part"], 34))
-		line.add_child(_wrapped("Found" if found else info["where"], Color("a6f08a") if found else CREAM, 288))
+		line.add_child(_wrapped("Found" if found else "%s, %s" % [info["name"], world.island.mark_where[m]], Color("a6f08a") if found else CREAM, 312))
 		_goal.add_child(line)
+	var charms: HBoxContainer = HBoxContainer.new()
+	for r: String in world.quest["relics"]:
+		charms.add_child(_icon(r, 40))
+	_goal.add_child(charms)
 
 
-func _wrapped(text: String, color: Color = CREAM, width: float = 326.0) -> Label:
+func _wrapped(text: String, color: Color = CREAM, width: float = 350.0) -> Label:
 	var l: Label = _label(text, 24, color)
 	l.custom_minimum_size = Vector2(width, 0)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -538,6 +598,9 @@ func _process(dt: float) -> void:
 		_fill_bag()
 	if _goal_dirty:
 		_fill_goal()
+	_boss.visible = world.boss_hp >= 0.0
+	_boss_bar.value = world.boss_hp
+	_bars["hp"].max_value = 100.0 + (30.0 if D.ROLES[world.role_of(world.my_id())]["id"] == "hunter" else 0.0) + (20.0 if world.quest["relics"].has("sun") else 0.0)
 	for id: String in _bars:
 		_bars[id].value = world.stats[id]
 		var low: bool = world.stats[id] < 25.0
@@ -557,7 +620,7 @@ func _process(dt: float) -> void:
 	elif part >= 0.3 and part < 0.55:
 		daytime = "Afternoon"
 	if world.launch >= 0.0:
-		_clock.text = "Hold the beach: %d" % ceili(world.launch)
+		_clock.text = "Hold the beach: %d" % ceili(world.launch) if world.launch > 0.0 else "Finish the Warden!" if world.boss_hp >= 0.0 else "Everyone to the boat!"
 	else:
 		_clock.text = "Day %d of %d   %s" % [mini(day, D.DAYS), D.DAYS, daytime]
 	_lives.text = "Lives left: %d" % world.lives
@@ -570,6 +633,8 @@ func _process(dt: float) -> void:
 			hint = "You are down. A friend can help you up."
 		else:
 			hint = "You black out..."
+	elif world.placing != "":
+		hint = "E   Place it here      Right click   Cancel"
 	elif not world.target.is_empty():
 		hint = "E   %s" % world.target["text"]
 	_hint.text = hint

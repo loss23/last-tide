@@ -2,7 +2,7 @@ name: Build Windows exe
 
 on:
   push:
-    branches: [main]
+    branches-ignore: [screenshots]
   workflow_dispatch:
 
 permissions:
@@ -109,6 +109,7 @@ jobs:
           if ($log -notmatch 'session: play crew 1') { throw 'No round started' }
           if ($log -match 'SCRIPT ERROR') { throw 'Script error' }
       - name: Put the exe on the release page
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

@@ -38,24 +38,54 @@ func _run() -> void:
 	await _shot("4_craft", 2.0)
 	main.hud.toggle_craft()
 	var camp: Vector2 = Vector2(-3, 9)
-	for t: int in range(400):
-		if w.island.walkable(camp) and not w.blocked(camp, 1.4) and not w.blocked(camp + Vector2(3, -1), 1.4) and not w.blocked(camp + Vector2(-3, -1), 1.4):
+	for t: int in range(6000):
+		if w.island.height(camp) > 1.5 and w.room_for("shelter", camp) and w.room_for("shelter", camp + Vector2(3.4, -1)) and w.room_for("shelter", camp + Vector2(-3.2, -1)) and w.room_for("shelter", camp + Vector2(-3.2, 2.4)) and w.room_for("shelter", camp + Vector2(3.2, 2.6)):
 			break
-		camp = Vector2(randf_range(-20, 20), randf_range(9, 26))
-	_go(w, camp + Vector2(0, 1.8))
-	w.sim.craft(1, "campfire", camp)
-	w.sim.craft(1, "shelter", camp + Vector2(3, -1))
-	w.sim.craft(1, "catcher", camp + Vector2(-3, -1))
-	w.sim.use_item(1, "torch")
+		camp = Vector2(randf_range(-30, 30), randf_range(-14, 30))
+	var plan: Dictionary = {"campfire": Vector2.ZERO, "shelter": Vector2(3.4, -1), "catcher": Vector2(-3.2, -1), "garden": Vector2(-3.2, 2.4), "trap": Vector2(3.2, 2.6)}
+	for k: String in plan:
+		w.sim.players[1]["p"] = camp + plan[k] + Vector2(0, 1.5)
+		w.sim.craft(1, k, camp + plan[k])
+		var sid: int = w.sim.structs.keys()[-1]
+		if k != "trap":
+			w.sim.structs[sid]["work"] = 1
+			w.sim._hammer(1, sid)
+		if k == "garden" or k == "catcher":
+			w.sim.structs[sid]["v"] = 2.0
+	_go(w, camp + Vector2(0.3, 2.2))
+	await _shot("4_camp", 2.0)
+	w._facing = Vector2(0, 1)
+	w.craft("drum")
+	await _shot("4_preview", 0.6)
+	w.placing = ""
+	w.sim.start_event("storm")
+	await _shot("4_storm", 3.4)
+	w.sim.storm = 0.0
+	w.sim.start_event("bombs")
+	await _shot("4_bombs", 5.0)
+	w.sim.bombs = 0.0
+	w.sim.players[1]["hp"] = 100.0
 	w.sim.clock = D.DAY_LENGTH * 0.66
 	await _shot("5_evening", 2.0)
 	w.sim.clock = D.DAY_LENGTH * 0.8
 	w.sim._add_mob(D.STALKER, camp + Vector2(-5.8, 3))
 	w.sim._add_mob(D.STALKER, camp + Vector2(5.8, 3))
 	await _shot("6_night", 1.5)
+	w.sim.red_night = true
+	await _shot("6_red", 3.0)
+	_go(w, w.island.boat_p + Vector2(-1, -4))
+	await _shot("6_tide", 2.0)
+	w.sim.red_night = false
+	for mid: int in w.sim.mobs.keys():
+		w.sim.mobs.erase(mid)
+	for lid: int in w.sim.loot:
+		if w.sim.loot[lid]["k"] == "chest":
+			_go(w, w.sim.loot[lid]["p"] + Vector2(0, 1.5))
+			break
 	w.sim.clock = D.DAY_LENGTH * 1.2
+	await _shot("6_xmark", 2.0)
 	for m: String in D.MARKS:
-		_go(w, D.MARKS[m]["p"] + Vector2(1.5, 3.4))
+		_go(w, w.island.mark_p[m] + Vector2(1.5, 3.4))
 		await _shot("7_" + m, 2.0)
 	_go(w, Vector2(-14, 9))
 	await _shot("8_pond", 2.0)
@@ -65,6 +95,9 @@ func _run() -> void:
 	w.send_quest()
 	_go(w, w.island.boat_p + Vector2(-1, -3))
 	await _shot("9_boat", 2.0)
+	w.sim.players[1]["hp"] = 100.0
+	w.sim.launch = D.LAUNCH_TIME - 9.5
+	await _shot("9_warden", 4.0)
 	w.finish(true, "The boat rides the last tide out to open sea.")
 	await _shot("9_end", 1.5)
 	quit()
