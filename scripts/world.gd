@@ -966,9 +966,9 @@ func _light_the_day() -> void:
 		glow = 0.35
 	var light: Color = Color("fff4dc").lerp(Color("ff9a5c"), maxf(dusk, glow)).lerp(Color("6f8dff"), dark)
 	_sun.light_color = light
-	_sun.light_energy = lerpf(1.05, 0.16, dark)
+	_sun.light_energy = lerpf(0.80, 0.16, dark)
 	_env.ambient_light_color = Color("cfe4ff").lerp(Color("5562b8"), dark)
-	_env.ambient_light_energy = lerpf(0.62, 0.34, dark)
+	_env.ambient_light_energy = lerpf(0.46, 0.34, dark)
 	var tint: Color = Color.WHITE.lerp(Color("ffb38a"), dusk * 0.6).lerp(Color("35427e"), dark)
 	island.set_tint(tint)
 	_env.background_color = Color("1d6f96") * tint

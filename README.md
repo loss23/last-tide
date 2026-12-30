@@ -2,9 +2,14 @@
 
 2.5D co-op island survival for 1 to 6 players, made with Godot 4.3 or newer (desktop).
 
-Status: written without access to the engine. Syntax, names and art are checked; it has not been run yet.
+Every push to `main` plays a test round, connects two players, takes pictures (branch `screenshots`) and builds the Windows exe.
 
-## Start
+## Play
+
+Download `LastTide.exe` from the [latest release](https://github.com/loss23/last-tide/releases/latest) and run it.
+It is not signed, so Windows may warn the first time.
+
+## Open in Godot
 
 1. Unzip, then in Godot choose Import and pick `project.godot`. Wait for the pictures to import.
 2. Press F5.

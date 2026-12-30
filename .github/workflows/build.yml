@@ -91,9 +91,28 @@ jobs:
             logs
             shots
 
+  release:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LastTide
+      - name: Start the exe on Windows
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath build/LastTide.exe -ArgumentList '--headless','--quit-after','600','--','--solo' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'The exe did not close' }
+          $log = Get-Content "$env:APPDATA/Godot/app_userdata/Last Tide/logs/godot.log" -Raw
+          Write-Output $log
+          if ($log -notmatch 'session: play crew 1') { throw 'No round started' }
+          if ($log -match 'SCRIPT ERROR') { throw 'Script error' }
       - name: Put the exe on the release page
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
         run: |
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest build/LastTide.exe --target "$GITHUB_SHA" --title "Last Tide (latest build)" --notes "Download LastTide.exe and run it. Built from $GITHUB_SHA."

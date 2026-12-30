@@ -236,7 +236,7 @@ func _pick_color(i: int) -> void:
 	world.my_color = i
 	_hero.texture = Art.tex("player_%d_0" % i)
 	for k: int in range(_swatches.size()):
-		_swatches[k].modulate = Color.WHITE if k == i else Color(1, 1, 1, 0.55)
+		_swatches[k].modulate = Color.WHITE if k == i else Color(0.72, 0.72, 0.72)
 
 
 func _take_name() -> void:
@@ -372,7 +372,7 @@ func _build_game() -> void:
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 14)
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_goal = VBoxContainer.new()
-	_goal.custom_minimum_size = Vector2(290, 0)
+	_goal.custom_minimum_size = Vector2(326, 0)
 	right.add_child(_goal)
 
 	var map: Control = Minimap.new()
@@ -520,11 +520,11 @@ func _fill_goal() -> void:
 			continue
 		var line: HBoxContainer = HBoxContainer.new()
 		line.add_child(_icon(info["part"], 34))
-		line.add_child(_wrapped("Found" if found else info["where"], Color("a6f08a") if found else CREAM, 246))
+		line.add_child(_wrapped("Found" if found else info["where"], Color("a6f08a") if found else CREAM, 288))
 		_goal.add_child(line)
 
 
-func _wrapped(text: String, color: Color = CREAM, width: float = 290.0) -> Label:
+func _wrapped(text: String, color: Color = CREAM, width: float = 326.0) -> Label:
 	var l: Label = _label(text, 24, color)
 	l.custom_minimum_size = Vector2(width, 0)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
