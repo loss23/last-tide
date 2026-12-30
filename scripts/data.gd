@@ -196,7 +196,7 @@ static func tide(clock: float, launch: float) -> float:
 
 
 static func high_tide(day: float) -> float:
-	return 0.35 + 0.08 * day
+	return 0.50 + 0.08 * day
 
 
 static func combo(a: String, b: String) -> Dictionary:

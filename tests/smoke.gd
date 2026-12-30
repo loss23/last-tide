@@ -111,7 +111,7 @@ func _run() -> void:
 		sim.act(1, "boat", 0)
 	_check(sim.stage == 3 and sim.launch > 0.0, "boat built and launching")
 	sim.launch = D.LAUNCH_TIME - 11.0
-	await _frames(3)
+	await create_timer(0.4).timeout
 	_check(sim.boss != 0 and w.boss_hp > 0.0, "the Tide Warden rises")
 	s["inv"]["blade"] = 1
 	sim.launch = 0.05
@@ -187,9 +187,13 @@ func _new_things(w: Node, sim: RefCounted, s: Dictionary) -> void:
 	await _frames(3)
 	w.placing = ""
 
-	var low: Vector2 = w.island.boat_p + Vector2(-4, -0.5)
+	var low: Vector2 = Vector2.ZERO
+	for t: int in range(20000):
+		low = Vector2(randf_range(-55, 55), randf_range(-20, 55))
+		if w.room_for("campfire", low) and w.island.height(low) < 0.45:
+			break
 	s["p"] = low
-	sim.craft(1, "campfire", low + Vector2(-1.5, 0))
+	sim.craft(1, "campfire", low)
 	var n: int = sim.structs.size()
 	sim.clock = D.DAY_LENGTH * 0.84
 	sim._tick_structs(0.1)
