@@ -30,13 +30,38 @@ Build the boat on the south beach and leave before the volcano erupts after day 
 | Build the hull | 20 wood, 6 rope | |
 | Raise the sail | 10 wood, 4 rope | Sailcloth: wrecked plane, needs an axe |
 | Stock the boat | 3 cooked meat, 4 coconuts | Compass: ruins, needs a lit torch. Chart: lighthouse, needs 3 rope |
-| Launch the boat | Hold the beach for 40 seconds | |
+| Launch the boat | Hold the beach for 40 seconds and beat the Tide Warden | |
 
-Each extra player adds 50% to the materials.
+Each extra player adds 50% to the materials and the Warden's health.
+The plane, ruins and lighthouse stand in different places on every island.
+
+## Building
+
+Pick a building in the craft list, find a spot with the see-through preview, and press E to put up the frame.
+Then hammer it with E. Two people hammering in turn work twice as fast.
+
+Buildings close together are lashed with rope and work as a pair:
+
+| Combo | Buildings | Effect |
+|---|---|---|
+| Warm camp | Campfire, shelter | Resting heals three times as fast |
+| Tea kitchen | Campfire, rain catcher | Every drink also heals |
+| Fire spikes | Campfire, spike trap | The trap does double damage |
+| War dance | Campfire, drum | Drumming makes the crew hit harder |
+| Watered garden | Rain catcher, garden | It grows three times as fast |
+
+The tide comes in every night, higher each time, and takes what stands too low.
+
+## Surprises
+
+- Roles: forager, builder, hunter, scout.
+- By day: storms with lightning, falling volcano rock that leaves obsidian, supply crates on the map.
+- From the second night: a blood tide may bring twice the stalkers, which carry obsidian.
+- Four X marks hide relics that help the whole crew.
 
 ## Controls
 
-WASD walk, E use (hold), Space or left click attack, C craft, T chat, Esc leave.
+WASD walk, E use (hold), Space or left click attack, Shift dodge, C craft and build, T chat, Esc leave.
 Click an item to eat, drink or light it. Right click gives one to a friend nearby.
 
 ## Files

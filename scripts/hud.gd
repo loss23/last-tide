@@ -642,7 +642,7 @@ func _process(dt: float) -> void:
 
 func _on_toast(text: String, tone: int) -> void:
 	var color: Color = [CREAM, Color("ffb08a"), Color("bfe8ff")][clampi(tone, 0, 2)]
-	var l: Label = _wrapped(text, color, 520.0)
+	var l: Label = _wrapped(text, color, 460.0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toasts.add_child(l)
 	if _toasts.get_child_count() > 4:

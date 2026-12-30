@@ -44,6 +44,7 @@ func _run() -> void:
 		camp = Vector2(randf_range(-30, 30), randf_range(-14, 30))
 	var plan: Dictionary = {"campfire": Vector2.ZERO, "shelter": Vector2(3.4, -1), "catcher": Vector2(-3.2, -1), "garden": Vector2(-3.2, 2.4), "trap": Vector2(3.2, 2.6)}
 	for k: String in plan:
+		s["inv"]["wood"] = 24
 		w.sim.players[1]["p"] = camp + plan[k] + Vector2(0, 1.5)
 		w.sim.craft(1, k, camp + plan[k])
 		var sid: int = w.sim.structs.keys()[-1]
@@ -54,6 +55,9 @@ func _run() -> void:
 			w.sim.structs[sid]["v"] = 2.0
 	_go(w, camp + Vector2(0.3, 2.2))
 	await _shot("4_camp", 2.0)
+	for item: String in D.ITEMS:
+		s["inv"][item] = 24
+	w.send_inventory(1)
 	w._facing = Vector2(0, 1)
 	w.craft("drum")
 	await _shot("4_preview", 0.6)
@@ -80,7 +84,7 @@ func _run() -> void:
 		w.sim.mobs.erase(mid)
 	for lid: int in w.sim.loot:
 		if w.sim.loot[lid]["k"] == "chest":
-			_go(w, w.sim.loot[lid]["p"] + Vector2(0, 1.5))
+			_go(w, w.sim.loot[lid]["p"] + Vector2(1.6, 0.4))
 			break
 	w.sim.clock = D.DAY_LENGTH * 1.2
 	await _shot("6_xmark", 2.0)

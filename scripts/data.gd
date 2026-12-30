@@ -133,7 +133,7 @@ const CHESTS: int = 4
 const DIG_HITS: int = 4
 const LOOT: Dictionary = {
 	"crate": {"size": 1.5, "text": "Open the supply crate"},
-	"chest": {"size": 0.7, "text": "Dig here"},
+	"chest": {"size": 1.15, "text": "Dig here"},
 	"obsidian": {"size": 0.7, "text": "Take the obsidian"},
 }
 

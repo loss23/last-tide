@@ -580,7 +580,7 @@ func strike_mark(p: Vector2, radius: float, delay: float, kind: String) -> void:
 	var ring: Sprite3D = Art.shadow(radius * 2.0)
 	ring.texture = Art.tex("mark")
 	ring.pixel_size = radius * 2.0 / 128.0
-	ring.position = at + Vector3(0, 0.12, 0)
+	ring.position = at + Vector3(0, 0.32, 0)
 	ring.scale = Vector3(0.3, 0.3, 0.3)
 	_stuff.add_child(ring)
 	var tw: Tween = ring.create_tween()
@@ -620,7 +620,7 @@ func _ring(p: Vector2, radius: float, color: Color, seconds: float) -> void:
 	ring.texture = Art.tex("mark")
 	ring.pixel_size = radius * 2.0 / 128.0
 	ring.modulate = color
-	ring.position = island.ground(p) + Vector3(0, 0.15, 0)
+	ring.position = island.ground(p) + Vector3(0, 0.34, 0)
 	ring.scale = Vector3(0.1, 0.1, 0.1)
 	_stuff.add_child(ring)
 	var tw: Tween = ring.create_tween()
@@ -675,6 +675,8 @@ func finish(win: bool, reason: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func _finish(win: bool, reason: String, days: float) -> void:
 	phase = "over"
+	boss_hp = -1.0
+	storm = false
 	target = {}
 	placing = ""
 	_sfx.play("win" if win else "lose", 4.0)
@@ -686,6 +688,9 @@ func _finish(win: bool, reason: String, days: float) -> void:
 		for id: int in actors:
 			actors[id].visible = false
 			actors[id].set_process(false)
+		for mid: int in _mob_views:
+			_mob_views[mid].visible = false
+			_mob_views[mid].set_process(false)
 	ended.emit(win, reason, days)
 
 
