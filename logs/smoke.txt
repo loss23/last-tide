@@ -1,0 +1,79 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+PASS  round starts
+PASS  island is planted: 242
+PASS  the player is on the island
+PASS  a tree gives wood and falls, a forager gets extra
+PASS  craft rope
+PASS  craft axe
+PASS  craft spear
+PASS  craft blade
+PASS  craft torch
+PASS  craft bandage
+PASS  craft campfire
+PASS  hammer up campfire
+PASS  cook at the fire
+PASS  craft shelter
+PASS  hammer up shelter
+PASS  craft catcher
+PASS  hammer up catcher
+PASS  craft garden
+PASS  hammer up garden
+PASS  craft trap
+PASS  hammer up trap
+PASS  craft drum
+PASS  hammer up drum
+PASS  light a torch
+PASS  search plane
+PASS  search ruins
+PASS  search lighthouse
+PASS  three buildings stand
+PASS  fire, drum and trap are lashed together
+PASS  the ropes are drawn
+PASS  war dance
+PASS  fire spikes do double damage
+PASS  a builder pays half
+PASS  two hammers together count double
+PASS  the preview opens
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+PASS  the night tide takes a fire on the beach
+PASS  storm and falling rock begin
+PASS  a rock hurts
+PASS  a dodge avoids it
+PASS  the crate opens
+PASS  4 relics dug up
+PASS  a stalker can be beaten
+PASS  knocked down
+PASS  wakes at camp
+PASS  boat built and launching
+PASS  the Tide Warden rises
+PASS  nobody leaves while it stands
+PASS  the Warden falls after 7 blows
+PASS  the crew escapes
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+PASS  a second round starts
+RESULT failed=0
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2284)
